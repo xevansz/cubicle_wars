@@ -1,6 +1,6 @@
 # Cubicle Wars
 
-A virtual office where a red-team bot attacks and a blue team of cooperating bots defends. Everything runs
+A virtual office where a red-team bots attacks and a blue team of cooperating bots defends. Everything runs
 as a simulation on one machine (built to run on a Dell OptiPlex). It is pure Python standard library, so
 there is nothing to install. **No real network traffic is generated**; all addresses are from the
 documentation ranges (RFC 5737).
