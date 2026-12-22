@@ -1,0 +1,23 @@
+# Starts the broadcast at boot and restarts it if it ever stops.
+# Install:  sudo cp deploy/cubiclewars.service /etc/systemd/system/
+#           sudo systemctl daemon-reload && sudo systemctl enable --now cubiclewars
+# Adjust User= and the two paths if you put the project somewhere else.
+[Unit]
+Description=Cubicle Wars live broadcast
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=cubicle
+WorkingDirectory=/opt/cubicle_wars
+ExecStart=/usr/bin/python3 run.py tv --bind 127.0.0.1 --port 8080
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/cubicle_wars/data
+
+[Install]
+WantedBy=multi-user.target

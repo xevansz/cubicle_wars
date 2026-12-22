@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cubicle Wars</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand">CUBICLE <b>WARS</b></div>
+    <div class="chips">
+      <span id="liveChip" class="chip live">LIVE</span>
+      <span id="viewers" class="chip hidden"></span>
+      <span id="viewBtn" class="seg" role="group" aria-label="Choose a view">
+        <button type="button" data-v="iso" title="Angled office view">Story</button><button type="button" data-v="flat" title="Flat floor plan">Data</button>
+      </span>
+      <span id="clock" class="clock">--:--</span>
+    </div>
+  </header>
+
+  <section id="banner">
+    <div id="redName" class="side red">Waiting for the next fight</div>
+    <div class="vs">VS</div>
+    <div id="blueName" class="side blue">&nbsp;</div>
+    <div id="blurb" class="blurb"></div>
+  </section>
+
+  <div id="stage">
+    <canvas id="floor"></canvas>
+    <div id="ffchip" class="chip warn hidden">TIME-LAPSE</div>
+    <div id="hook" class="overlay hidden"></div>
+    <div id="endcard" class="overlay hidden"></div>
+  </div>
+
+  <aside id="side">
+    <div class="meter">
+      <div class="meterLabel"><span>DATA STOLEN</span><span id="stolen">0 / 0 MB</span></div>
+      <div class="bar"><div id="barFill"></div></div>
+    </div>
+    <div id="ticker" aria-live="polite"></div>
+    <div class="season panel">
+      <div class="panelTitle">SEASON SCOREBOARD</div>
+      <div id="season">No finished fights yet</div>
+    </div>
+    <div class="community panel">
+      <div class="panelTitle">COMMUNITY IDEAS</div>
+      <ul id="ideas"><li class="dim">Nothing yet. Be the first.</li></ul>
+    </div>
+    <form id="suggest" class="suggest panel" autocomplete="off">
+      <div class="panelTitle">SUGGEST SOMETHING</div>
+      <textarea id="sText" maxlength="280" rows="3" placeholder="A new attacker? A new defender? An office disaster?"></textarea>
+      <input id="sName" maxlength="24" placeholder="Your name (optional)">
+      <input id="sWeb" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="row"><button type="submit" id="sBtn">Send idea</button><span id="sMsg" class="dim"></span></div>
+      <label class="xr"><input type="checkbox" id="xray" checked> X-ray view (show the attacker)</label>
+    </form>
+  </aside>
+
+  <footer id="foot"></footer>
+</div>
+<script src="iso.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+data/
+reels/
+__pycache__/
+*.pyc
+results/*.json
