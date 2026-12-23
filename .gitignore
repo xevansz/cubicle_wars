@@ -3,3 +3,4 @@ reels/
 __pycache__/
 *.pyc
 results/*.json
+handover.md

@@ -101,6 +101,12 @@ class SuggestionBox(unittest.TestCase):
         self.assertLessEqual(len(rec["name"]), 24)
         self.assertEqual(self.c.submit("hi", "", "2.2.2.2", now=2)[2], 400)
 
+    def test_stale_rate_limit_keys_are_pruned(self):
+        self.c.submit("first idea from old visitor", "", "1.1.1.1", now=1000)
+        self.assertEqual(len(self.c.hits), 1)
+        self.c.submit("idea a day later from someone else", "", "2.2.2.2", now=1000 + 90000)
+        self.assertEqual(len(self.c.hits), 1)
+
     def test_the_stored_record_never_contains_the_raw_address(self):
         self.c.submit("a perfectly fine idea", "", "203.0.113.77", now=1)
         with open(os.path.join(self.tmp.name, "suggestions.jsonl")) as f:
@@ -134,6 +140,41 @@ class Hubbing(unittest.TestCase):
             while not q.empty():
                 items.append(q.get_nowait())
             self.assertIn(None, items)                                      # the stop signal was queued
+
+    def test_concurrent_broadcast_and_season_updates_are_safe(self):
+        with tempfile.TemporaryDirectory() as d:
+            hub = server.Hub(d, max_viewers=5)
+            hub.add("4.4.4.4")
+            errors = []
+
+            def writer():
+                try:
+                    for i in range(200):
+                        hub.record({"blue": f"team{i % 5}", "outcome": "contained" if i % 2 else "exfil"})
+                        hub.broadcast(hub.hud())
+                except Exception as e:
+                    errors.append(e)
+
+            threads = [threading.Thread(target=writer) for _ in range(4)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+            self.assertEqual(errors, [])
+
+    def test_runner_stops_early_when_signaled(self):
+        from cw.tv.director import EpisodeRunner
+        runner = EpisodeRunner("ghost", "balanced", 1, profile="live")
+        msgs = []
+        calls = [0]
+
+        def stop_soon():
+            calls[0] += 1
+            return calls[0] > 3
+
+        runner.run(msgs.append, sleep=lambda s: None, should_stop=stop_soon)
+        self.assertEqual([m["k"] for m in msgs], ["start"])
+        self.assertTrue(runner.finished)
 
 
 class Web(unittest.TestCase):

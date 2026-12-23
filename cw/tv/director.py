@@ -217,7 +217,8 @@ class EpisodeRunner:
         return bool(red.done and red.finished_at is not None and r.t >= red.finished_at + self.p["tail"])
 
     # ---- the show -------------------------------------------------------------------------
-    def run(self, emit: Callable[[Dict], None], sleep: Callable[[float], None] = time.sleep) -> Dict:
+    def run(self, emit: Callable[[Dict], None], sleep: Callable[[float], None] = time.sleep,
+            should_stop: Optional[Callable[[], bool]] = None) -> Dict:
         r = self.round
         first = (r.red.start - self.p["lead_in"]) if r.red else r.base
         with self.lock:
@@ -226,8 +227,12 @@ class EpisodeRunner:
             self.streaming = True
         emit(self.start_message())
         acc = 0.0
+        stopped = False
         while True:
             with self.lock:
+                if should_stop and should_stop():
+                    stopped = True
+                    break
                 if r.finished or self._natural_stop() or self.rt >= self.p["max_rt"]:
                     break
                 self.mps = self._speed()
@@ -247,7 +252,7 @@ class EpisodeRunner:
                 sleep(wait)
         with self.lock:
             skipped = False
-            if not (r.finished or self._natural_stop()):
+            if not stopped and not (r.finished or self._natural_stop()):
                 # out of screen time: play out the rest of the day off-camera so the result is real
                 skipped = True
                 self.buf.append(["ff", self.rel(r.t)])
@@ -262,6 +267,8 @@ class EpisodeRunner:
             self.streaming = False
             self.result = r.finish(r.t)
             self.finished = True
+        if stopped:
+            return self.result
         emit(frame)
         end = self._end_message(self.result)
         emit(end)

@@ -222,6 +222,7 @@ class Intruder:
     def _pool_ip_blocked(self, t: int, ip: str) -> None:
         self.pool = [x for x in self.pool if x != ip]
         if self.rot_left > 0 and self.pool:
+            self.rot_left -= 1
             self.pool.append(self._new_ip())
         if not self.pool:
             self._end(t, "contained", "every IP in the spray pool got blocked")
