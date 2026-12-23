@@ -116,3 +116,7 @@ and how much data it got out. The live show does this by default and saves to `d
 
 To make it forget, delete `data/red_brain.json`.
 
+## License
+
+Check license at 
+
