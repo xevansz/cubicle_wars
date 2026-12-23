@@ -89,6 +89,25 @@ class Rules(unittest.TestCase):
         self.assertNotIn("red", modules)
         self.assertNotIn("referee", modules)
 
+    def test_spray_pool_exhausts_rotations(self):
+        import random
+        from dataclasses import replace
+        from cw.red import Intruder, Truth
+
+        bus = Bus()
+        o = Office(bus, 1)
+        p = replace(RED["ghost"], ip_pool=2, rotations=1)
+        red = Intruder(o, Truth(), random.Random(1), p, 0)
+        red.pool = ["203.0.113.10", "203.0.113.11"]
+        red._pool_ip_blocked(10, "203.0.113.10")
+        self.assertEqual(red.rot_left, 0)
+        self.assertEqual(len(red.pool), 2)
+        red._pool_ip_blocked(11, red.pool[0])
+        self.assertEqual(len(red.pool), 1)
+        red._pool_ip_blocked(12, red.pool[0])
+        self.assertTrue(red.done)
+        self.assertEqual(red.outcome, "contained")
+
 
 class Ladder(unittest.TestCase):
     def test_elo_is_zero_sum(self):

@@ -91,38 +91,45 @@ class Hub:
                 try:
                     q.get_nowait()
                     q.put_nowait(None)
-                except queue.Empty:
+                except (queue.Empty, queue.Full):
                     pass
 
     def hud(self) -> Dict:
-        return {"k": "hud", "viewers": self.viewers, "season": self.season}
+        with self.lock:
+            season = {**self.season, "teams": {k: dict(v) for k, v in self.season["teams"].items()}}
+            viewers = len(self.clients)
+        return {"k": "hud", "viewers": viewers, "season": season}
 
     def initial(self):
         out = []
-        r = self.runner
+        with self.lock:
+            r = self.runner
+            last_end = self.last_end
         if r is not None and not r.finished:
             out.append(self.pack(r.start_message()))
-        elif self.last_end is not None:
-            out.append(self.pack(self.last_end))
+        elif last_end is not None:
+            out.append(self.pack(last_end))
         out.append(self.pack(self.hud()))
         return out
 
     def record(self, res: Dict) -> None:
-        s = self.season
-        s["episodes"] += 1
-        bt = s["teams"].setdefault(res["blue"], {"name": story.blue_info(res["blue"])["name"], "w": 0, "l": 0})
-        if res["outcome"] == "exfil":
-            s["red"] += 1
-            bt["l"] += 1
-        elif res["outcome"] in ("contained", "failed"):
-            s["blue"] += 1
-            bt["w"] += 1
-        else:
-            s["draw"] += 1
+        with self.lock:
+            s = self.season
+            s["episodes"] += 1
+            bt = s["teams"].setdefault(res["blue"], {"name": story.blue_info(res["blue"])["name"], "w": 0, "l": 0})
+            if res["outcome"] == "exfil":
+                s["red"] += 1
+                bt["l"] += 1
+            elif res["outcome"] in ("contained", "failed"):
+                s["blue"] += 1
+                bt["w"] += 1
+            else:
+                s["draw"] += 1
+            snap = {**s, "teams": {k: dict(v) for k, v in s["teams"].items()}}
         try:
             tmp = self.season_file + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(s, f)
+                json.dump(snap, f)
             os.replace(tmp, self.season_file)
         except OSError:
             pass
@@ -153,11 +160,13 @@ def programme(hub: Hub, stop: threading.Event, profile: str = "live", seed0: Opt
                 if changed:
                     note = f"Attempt {fights + 1} against this team: now {changed}"
             runner = EpisodeRunner(red, blue, seed, number=n, profile=profile, params=params, note=note)
-            hub.runner = runner
-            result = runner.run(hub.broadcast, sleep=lambda s: stop.wait(s))
+            with hub.lock:
+                hub.runner = runner
+            result = runner.run(hub.broadcast, sleep=lambda s: stop.wait(s), should_stop=stop.is_set)
             if stop.is_set():
                 break
-            hub.last_end = runner._end_message(result)
+            with hub.lock:
+                hub.last_end = runner._end_message(result)
             hub.record(result)
             if brain:
                 day = runner.round

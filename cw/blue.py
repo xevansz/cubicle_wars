@@ -308,8 +308,9 @@ class Coordinator(Bot):
             for e in a.entities[1:]:
                 union(first, e)
                 seen.add(e)
+        self.links = {k: lt for k, lt in self.links.items() if t - lt <= DAY}
         for (x, y), lt in self.links.items():          # one hop only, so hubs can't glue the office together
-            if t - lt <= DAY and (x in seen or y in seen):
+            if x in seen or y in seen:
                 union(x, y)
 
         clusters: Dict[tuple, List[Alert]] = defaultdict(list)

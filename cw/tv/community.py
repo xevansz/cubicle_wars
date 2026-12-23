@@ -88,6 +88,9 @@ class Community:
             return False, "Please write a little more (at least 5 characters).", 400
         who = hashlib.sha256((self.salt + ip).encode()).hexdigest()[:10]
         with self.lock:
+            stale = [k for k, ts in self.hits.items() if not ts or now - ts[-1] >= 86400]
+            for k in stale:
+                del self.hits[k]
             hist = [t for t in self.hits[who] if now - t < 86400]
             self.hits[who] = hist
             if hist and now - hist[-1] < PER_IP_GAP:
