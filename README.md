@@ -1,6 +1,6 @@
 # Cubicle Wars
 
-A virtual office where a red-team bots attacks and a blue team of cooperating bots defends. Everything runs
+A virtual office where a red-team bot attacks and a blue team of cooperating bots defends. Everything runs
 as a simulation on one machine (built to run on a Dell OptiPlex). It is pure Python standard library, so
 there is nothing to install. **No real network traffic is generated**; all addresses are from the
 documentation ranges (RFC 5737).
@@ -12,7 +12,7 @@ python3 run.py list                                   # playbooks and blue teams
 python3 run.py duel --red ghost --blue balanced --seed 3   # one round + morning briefing
 python3 run.py league --seeds 20 --jobs 2             # everyone vs everyone, with Elo ladders
 python3 run.py quiet --seeds 40                       # days with no attacker: who's jumpy?
-python3 -m unittest discover -s tests                 # self-checks
+python3 -m unittest discover -s tests                 # self-checks (add -W error::DeprecationWarning -I for strict mode)
 ```
 
 Needs Python 3.8+. `--jobs` is the number of worker processes (2 is right for a dual-core i3).
@@ -84,6 +84,7 @@ cw/blue.py        Gatekeeper, Sentinel, Coordinator
 cw/genome.py      blue tuning knobs and presets
 cw/referee.py     scoring
 cw/league.py      matchups, Elo, standings
+cw/adapt.py       adaptive attacker memory and learning (saved to data/red_brain.json)
 cw/narrator.py    morning briefing text
 cw/tv/            live broadcast: director.py (pacing, events), server.py, community.py (suggestion box),
                   reel.py (video recorder), story.py (names and hooks), web/ (the floor-plan page)
@@ -98,7 +99,7 @@ tests/            self-checks
 - [x] **2. Live floor-plan broadcast, public viewing, Reel recorder, suggestion box**
 - [x] **2c. Angled Story view with a flat Data-view toggle**
 - [ ] 2b. Endpoint Guard bot (process and file events)
-- [ ] 3. Red team that adapts (learns which detections fire and changes tactics)
+- [x] 3. Red team that adapts (learns which detections fire and changes tactics)
 - [ ] 4. Evolution: breed blue genomes and red playbook parameters; optional LLM-written briefings
 - [ ] 5. Wi-Fi Watcher with simulated radios (`mac80211_hwsim`)
 - [ ] 6. Real Wi-Fi and real devices alongside the simulation
